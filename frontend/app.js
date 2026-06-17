@@ -1,7 +1,18 @@
 const state = {
   data: null,
   selectedRequestId: null,
-  statusFilter: "all"
+  statusFilter: "all",
+  filters: {
+    requester: "",
+    department: "",
+    category: "",
+    neededDateStart: "",
+    neededDateEnd: ""
+  },
+  sort: {
+    field: "createdAt",
+    order: "desc"
+  }
 };
 
 const els = {
@@ -15,7 +26,13 @@ const els = {
   requestForm: document.querySelector("#requestForm"),
   departmentSelect: document.querySelector("#departmentSelect"),
   refreshBtn: document.querySelector("#refreshBtn"),
-  toast: document.querySelector("#toast")
+  toast: document.querySelector("#toast"),
+  requesterFilter: document.querySelector("#requesterFilter"),
+  departmentFilter: document.querySelector("#departmentFilter"),
+  categoryFilter: document.querySelector("#categoryFilter"),
+  neededDateStart: document.querySelector("#neededDateStart"),
+  neededDateEnd: document.querySelector("#neededDateEnd"),
+  sortSelect: document.querySelector("#sortSelect")
 };
 
 const statusClass = {
@@ -83,6 +100,8 @@ function replaceData(payload) {
 function render() {
   renderStatusFilter();
   renderDepartments();
+  renderDepartmentFilter();
+  renderCategoryFilter();
   renderStats();
   renderRequests();
   renderDetail();
@@ -103,6 +122,23 @@ function renderDepartments() {
   els.departmentSelect.innerHTML = state.data.departments.map((item) => `<option value="${item}">${item}</option>`).join("");
 }
 
+function renderDepartmentFilter() {
+  const current = els.departmentFilter.value || state.filters.department;
+  els.departmentFilter.innerHTML = `<option value="">全部部门</option>${state.data.departments
+    .map((item) => `<option value="${item}">${item}</option>`)
+    .join("")}`;
+  els.departmentFilter.value = current;
+}
+
+function renderCategoryFilter() {
+  const current = els.categoryFilter.value || state.filters.category;
+  const categories = [...new Set(state.data.requests.map((req) => req.category))].sort();
+  els.categoryFilter.innerHTML = `<option value="">全部品类</option>${categories
+    .map((cat) => `<option value="${cat}">${cat}</option>`)
+    .join("")}`;
+  els.categoryFilter.value = current;
+}
+
 function renderStats() {
   const stats = state.data.stats;
   els.stats.innerHTML = [
@@ -117,8 +153,49 @@ function renderStats() {
 }
 
 function filteredRequests() {
-  if (state.statusFilter === "all") return state.data.requests;
-  return state.data.requests.filter((request) => request.status === state.statusFilter);
+  const { filters, sort } = state;
+  let result = state.data.requests;
+
+  if (state.statusFilter !== "all") {
+    result = result.filter((request) => request.status === state.statusFilter);
+  }
+
+  if (filters.requester) {
+    const keyword = filters.requester.trim().toLowerCase();
+    result = result.filter((request) => request.requester.toLowerCase().includes(keyword));
+  }
+
+  if (filters.department) {
+    result = result.filter((request) => request.department === filters.department);
+  }
+
+  if (filters.category) {
+    result = result.filter((request) => request.category === filters.category);
+  }
+
+  if (filters.neededDateStart) {
+    result = result.filter((request) => request.neededDate >= filters.neededDateStart);
+  }
+
+  if (filters.neededDateEnd) {
+    result = result.filter((request) => request.neededDate <= filters.neededDateEnd);
+  }
+
+  const { field, order } = sort;
+  result = [...result].sort((a, b) => {
+    let compareA = a[field];
+    let compareB = b[field];
+    if (field === "budget") {
+      compareA = Number(compareA);
+      compareB = Number(compareB);
+    } else if (field === "createdAt") {
+      compareA = new Date(compareA).getTime();
+      compareB = new Date(compareB).getTime();
+    }
+    return order === "asc" ? compareA - compareB : compareB - compareA;
+  });
+
+  return result;
 }
 
 function renderRequests() {
@@ -372,6 +449,73 @@ els.requestList.addEventListener("click", (event) => {
 els.statusFilter.addEventListener("change", (event) => {
   state.statusFilter = event.target.value;
   renderRequests();
+});
+
+els.requesterFilter.addEventListener("input", (event) => {
+  state.filters.requester = event.target.value;
+  renderRequests();
+});
+
+els.departmentFilter.addEventListener("change", (event) => {
+  state.filters.department = event.target.value;
+  renderRequests();
+});
+
+els.categoryFilter.addEventListener("change", (event) => {
+  state.filters.category = event.target.value;
+  renderRequests();
+});
+
+els.neededDateStart.addEventListener("change", (event) => {
+  state.filters.neededDateStart = event.target.value;
+  if (state.filters.neededDateEnd && state.filters.neededDateStart > state.filters.neededDateEnd) {
+    state.filters.neededDateEnd = state.filters.neededDateStart;
+    els.neededDateEnd.value = state.filters.neededDateStart;
+  }
+  renderRequests();
+});
+
+els.neededDateEnd.addEventListener("change", (event) => {
+  state.filters.neededDateEnd = event.target.value;
+  if (state.filters.neededDateStart && state.filters.neededDateEnd < state.filters.neededDateStart) {
+    state.filters.neededDateStart = state.filters.neededDateEnd;
+    els.neededDateStart.value = state.filters.neededDateEnd;
+  }
+  renderRequests();
+});
+
+els.sortSelect.addEventListener("change", (event) => {
+  const [field, order] = event.target.value.split("_");
+  state.sort.field = field;
+  state.sort.order = order;
+  renderRequests();
+});
+
+document.querySelectorAll(".clear-btn").forEach((btn) => {
+  btn.addEventListener("click", (event) => {
+    const type = event.currentTarget.dataset.clear;
+    switch (type) {
+      case "requester":
+        state.filters.requester = "";
+        els.requesterFilter.value = "";
+        break;
+      case "department":
+        state.filters.department = "";
+        els.departmentFilter.value = "";
+        break;
+      case "category":
+        state.filters.category = "";
+        els.categoryFilter.value = "";
+        break;
+      case "dateRange":
+        state.filters.neededDateStart = "";
+        state.filters.neededDateEnd = "";
+        els.neededDateStart.value = "";
+        els.neededDateEnd.value = "";
+        break;
+    }
+    renderRequests();
+  });
 });
 
 els.refreshBtn.addEventListener("click", async () => {

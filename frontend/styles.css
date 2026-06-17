@@ -190,6 +190,99 @@ main {
   max-width: 150px;
 }
 
+.filter-panel {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: #fbfcfb;
+}
+
+.filter-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.filter-row:last-child {
+  margin-bottom: 0;
+}
+
+.filter-item {
+  min-width: 0;
+}
+
+.filter-date-range {
+  grid-column: 1 / -1;
+}
+
+.filter-label {
+  display: block;
+}
+
+.filter-label > span {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.filter-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.filter-input-wrap > input,
+.filter-input-wrap > select {
+  width: 100%;
+  padding-right: 32px;
+}
+
+.filter-input-wrap.date-range {
+  gap: 8px;
+  align-items: center;
+}
+
+.filter-input-wrap.date-range > input {
+  flex: 1;
+  padding-right: 10px;
+}
+
+.filter-input-wrap.date-range > .clear-btn {
+  position: static;
+  flex-shrink: 0;
+}
+
+.date-sep {
+  color: var(--muted);
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.clear-btn {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.clear-btn:hover {
+  background: var(--line);
+  color: var(--text);
+}
+
 .new-request {
   padding: 14px 16px;
   border-bottom: 1px solid var(--line);
@@ -459,8 +552,17 @@ main {
   .stats,
   .form-grid,
   .summary-grid,
-  .inline-form {
+  .inline-form,
+  .filter-row {
     grid-template-columns: 1fr;
+  }
+
+  .filter-input-wrap.date-range {
+    flex-wrap: wrap;
+  }
+
+  .filter-input-wrap.date-range > input {
+    min-width: 0;
   }
 
   .panel-head {

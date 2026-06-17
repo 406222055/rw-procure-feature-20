@@ -26,6 +26,69 @@
               <option value="all">全部状态</option>
             </select>
           </div>
+          <div class="filter-panel">
+            <div class="filter-row">
+              <div class="filter-item">
+                <label class="filter-label">
+                  <span>申请人</span>
+                  <div class="filter-input-wrap">
+                    <input type="text" id="requesterFilter" placeholder="输入姓名搜索" />
+                    <button type="button" class="clear-btn" data-clear="requester" aria-label="清除申请人">×</button>
+                  </div>
+                </label>
+              </div>
+              <div class="filter-item">
+                <label class="filter-label">
+                  <span>部门</span>
+                  <div class="filter-input-wrap">
+                    <select id="departmentFilter">
+                      <option value="">全部部门</option>
+                    </select>
+                    <button type="button" class="clear-btn" data-clear="department" aria-label="清除部门">×</button>
+                  </div>
+                </label>
+              </div>
+            </div>
+            <div class="filter-row">
+              <div class="filter-item">
+                <label class="filter-label">
+                  <span>品类</span>
+                  <div class="filter-input-wrap">
+                    <select id="categoryFilter">
+                      <option value="">全部品类</option>
+                    </select>
+                    <button type="button" class="clear-btn" data-clear="category" aria-label="清除品类">×</button>
+                  </div>
+                </label>
+              </div>
+              <div class="filter-item">
+                <label class="filter-label">
+                  <span>排序</span>
+                  <div class="filter-input-wrap">
+                    <select id="sortSelect">
+                      <option value="createdAt_desc">申请时间 ↓</option>
+                      <option value="createdAt_asc">申请时间 ↑</option>
+                      <option value="budget_desc">预算金额 ↓</option>
+                      <option value="budget_asc">预算金额 ↑</option>
+                    </select>
+                  </div>
+                </label>
+              </div>
+            </div>
+            <div class="filter-row">
+              <div class="filter-item filter-date-range">
+                <label class="filter-label">
+                  <span>需用日期</span>
+                  <div class="filter-input-wrap date-range">
+                    <input type="date" id="neededDateStart" aria-label="需用日期开始" />
+                    <span class="date-sep">至</span>
+                    <input type="date" id="neededDateEnd" aria-label="需用日期结束" />
+                    <button type="button" class="clear-btn" data-clear="dateRange" aria-label="清除日期">×</button>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
           <form class="new-request" id="requestForm">
             <div class="form-grid">
               <label>
